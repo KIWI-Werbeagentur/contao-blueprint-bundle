@@ -8,7 +8,7 @@ use Kiwi\Contao\BlueprintsBundle\Drivers\DC_Table_Blueprint;
 $GLOBALS['TL_DCA']['tl_article']['list']['global_operations']['blueprint'] = [
     'href' => 'key=blueprint_article_insert&mode=create',
     'class' => 'header_blueprint',
-    'attributes' => 'onclick="Backend.getScrollOffset()"',
+    'attributes' => 'data-action="contao--scroll-offset#store"',
     'icon' => 'bundles/kiwiblueprints/blueprint.svg',
 ];
 

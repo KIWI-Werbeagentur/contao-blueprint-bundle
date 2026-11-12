@@ -66,7 +66,7 @@ try {
         $GLOBALS['TL_DCA']['tl_blueprint_article']['list']['global_operations']['article'] = [
             'href' => "key=article_insert&act=copy&pid={$strPid}&mode=2",
             'class' => 'header_blueprint',
-            'attributes' => 'onclick = "Backend.getScrollOffset()"',
+            'attributes' => 'data-action="contao--scroll-offset#store"',
             'icon' => "new"
         ];
     }
