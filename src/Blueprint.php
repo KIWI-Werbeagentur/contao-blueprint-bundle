@@ -49,9 +49,6 @@ class Blueprint
         $currentRequest = $requestStack->getCurrentRequest();
         $currentRequest->attributes->set('pageModel', $objPage);
 
-        $GLOBALS['TL_JAVASCRIPT'][] = 'bundles/kiwiblueprints/blueprint_preview.js';
-        $GLOBALS['TL_CSS'][] = 'bundles/kiwiblueprints/blueprint.css';
-
         throw new ResponseException((new PageRegular())->getResponse($objPage));
     }
 
