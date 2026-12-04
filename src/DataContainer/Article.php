@@ -81,12 +81,12 @@ class Article
             return '';
         }
 
-        $baseHref = Backend::addToUrl(http_build_query([
+        $query = [
             'do' => 'blueprint_article',
             'mode' => $strTable == 'tl_article' ? 1 : 2,
             'key' => 'blueprint_article_insert',
             'pid' => $arrData['id'],
-        ]), true, ['id']);
+        ];
 
         // Add Child entries with Blueprints
         foreach ($objBlueprintArticleCategoryCollection as $objBlueprintArticleCategory) {
@@ -98,7 +98,8 @@ class Article
             }
 
             foreach ($objBlueprintArticleCollection as $objBlueprintArticle) {
-                $objBlueprintArticle->href = $baseHref . '&amp;id=' . $objBlueprintArticle->id;
+                // Contao 5 encodes the ampersands, Contao 6 does not; the template escapes the raw URL
+                $objBlueprintArticle->href = StringUtil::ampersand(Backend::addToUrl(http_build_query([...$query, 'id' => $objBlueprintArticle->id]), true), false);
             }
 
             $objBlueprintArticleCategory->blueprints = $objBlueprintArticleCollection;
