@@ -14,7 +14,12 @@ services:
     public: true
   Kiwi\Contao\BlueprintsBundle\Blueprint:
     public: true
+    # Positional: the content composition only exists since Contao 5.7
+    arguments:
+      - '@?contao.content_composition'
+      - '@contao.routing.response_context_accessor'
   Kiwi\Contao\BlueprintsBundle\EventListener\CompileArticleListener: ~
   Kiwi\Contao\BlueprintsBundle\EventListener\GetArticlesListener: ~
   Kiwi\Contao\BlueprintsBundle\EventListener\GetFrontendModuleListener: ~
   Kiwi\Contao\BlueprintsBundle\EventListener\GeneratePageListener: ~
+  Kiwi\Contao\BlueprintsBundle\EventListener\LayoutListener: ~

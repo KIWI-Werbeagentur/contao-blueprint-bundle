@@ -3,6 +3,9 @@
 namespace Kiwi\Contao\BlueprintsBundle;
 
 use Contao\ArticleModel;
+use Contao\CoreBundle\ContentComposition\ContentComposition;
+use Contao\CoreBundle\Routing\ResponseContext\ResponseContextAccessor;
+use Contao\LayoutModel;
 use Contao\PageModel;
 use Contao\System;
 use Kiwi\Contao\BlueprintsBundle\Drivers\DC_Table_Blueprint;
@@ -11,9 +14,19 @@ use Contao\CoreBundle\Exception\ResponseException;
 use Contao\Input;
 use Contao\PageRegular;
 use Kiwi\Contao\BlueprintsBundle\Model\VirtualPageModel;
+use Symfony\Component\HttpFoundation\Response;
 
 class Blueprint
 {
+    /**
+     * @param ContentComposition|null $contentComposition renders modern (Twig) layouts, available since Contao 5.7
+     */
+    public function __construct(
+        private readonly ContentComposition|null $contentComposition,
+        private readonly ResponseContextAccessor $responseContextAccessor,
+    ) {
+    }
+
     /*
      * Create pseudo-page when in Blueprint-Preview mode
      * */
@@ -25,7 +38,7 @@ class Blueprint
             $objPage = PageModel::findByPk(Input::get('page'));
         }
         elseif(Input::get('layout')) {
-            $objPage = new VirtualPageModel();
+            $objPage = VirtualPageModel::createWithDefaults();
             $objPage->id = 0;
             $objPage->type = 'root';
             $objPage->title = "Blueprint Preview";
@@ -49,7 +62,30 @@ class Blueprint
         $currentRequest = $requestStack->getCurrentRequest();
         $currentRequest->attributes->set('pageModel', $objPage);
 
-        throw new ResponseException((new PageRegular())->getResponse($objPage));
+        throw new ResponseException($this->renderPreviewPage($objPage));
+    }
+
+    /*
+     * Render the preview like the page controller does: modern layouts through the content composition,
+     * legacy layouts through PageRegular
+     * */
+    private function renderPreviewPage(PageModel $objPage): Response
+    {
+        $objLayout = LayoutModel::findById($objPage->layout);
+
+        if (null === $this->contentComposition || null === $objLayout || 'modern' !== $objLayout->type) {
+            return (new PageRegular())->getResponse($objPage);
+        }
+
+        $response = $this->contentComposition
+            ->createContentCompositionBuilder($objPage)
+            ->buildLayoutTemplate()
+            ->getResponse()
+        ;
+
+        $this->responseContextAccessor->finalizeCurrentContext($response);
+
+        return $response;
     }
 
     /*
