@@ -8,6 +8,9 @@ use Contao\PageModel;
 class VirtualPageModel extends PageModel{
     public function loadDetails()
     {
+        // The virtual page is its own root, modules like the breadcrumb need the trail
+        $this->trail = [$this->id];
 
+        return $this;
     }
 }

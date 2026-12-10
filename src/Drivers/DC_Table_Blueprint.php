@@ -113,7 +113,7 @@ class DC_Table_Blueprint extends DC_Table
     public function copyBlueprint($blnDoNotRedirect = false): void
     {
         $intId = parent::copy($blnDoNotRedirect);
-        $this->redirect(self::switchToEdit($intId) . "&do=article");
+        $this->redirect(Backend::addToUrl('do=article&act=edit&id=' . $intId, true, ['key', 'table', 'mode', 'pid', 'data']));
     }
 
     /*

@@ -18,6 +18,4 @@ $GLOBALS['TL_DCA']['tl_article']['fields']['template'] = [
 
 $GLOBALS['TL_DCA']['tl_article']['config']['onload_callback'][] = [Article::class, 'initPasting'];
 
-$GLOBALS['TL_DCA']['tl_content']['config']['oncopy_callback'][] = [Article::class, 'onCopyListener'];
-
 $GLOBALS['TL_DCA']['tl_article']['config']['dataContainer'] = DC_Table_Blueprint::class;
